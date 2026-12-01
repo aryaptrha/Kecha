@@ -9,6 +9,7 @@ import { parseVideoLink } from '@/utils/video';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import XVideoPlayer from '@/components/XVideoPlayer';
+import R2VideoPlayer from '@/components/R2VideoPlayer';
 import { ArrowLeft, Play, Info, Video, Calendar, Tag, AlertCircle } from 'lucide-react';
 
 export default function SongDetail() {
@@ -198,6 +199,8 @@ export default function SongDetail() {
                 </div>
               ) : video?.provider === 'x' ? (
                 <XVideoPlayer key={`${video.id}:${video.index}`} id={video.id} index={video.index} url={video.url} title={videoTitle} />
+              ) : video?.provider === 'r2' ? (
+                <R2VideoPlayer key={video.src} src={video.src} title={videoTitle} />
               ) : (
                 <div className="border-4 border-dashed border-secondary/40 aspect-video flex flex-col items-center justify-center p-6 text-center bg-background/50">
                   <Video className="w-12 h-12 text-secondary/40 mb-2" />
@@ -205,7 +208,7 @@ export default function SongDetail() {
                     Tautan Video Tidak Valid
                   </p>
                   <p className="text-[10px] text-secondary/40 mt-1 max-w-xs">
-                    Lagu ini belum memiliki tautan video YouTube atau X yang valid.
+                    Lagu ini belum memiliki tautan video YouTube, X, atau R2 yang valid.
                   </p>
                 </div>
               )}

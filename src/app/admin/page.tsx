@@ -24,7 +24,7 @@ function VideoSourceLink({ url }: { url: string }) {
       rel="noreferrer"
       className="text-[10px] text-primary/80 hover:underline flex items-center gap-1 w-max font-semibold"
     >
-      <span>{video.provider === 'x' ? 'Tonton di X' : 'Tonton YouTube'}</span>
+      <span>{video.provider === 'x' ? 'Tonton di X' : video.provider === 'r2' ? 'Buka video R2' : 'Tonton YouTube'}</span>
       <ExternalLink className="w-3 h-3" aria-hidden="true" />
     </a>
   );
@@ -148,7 +148,7 @@ export default function AdminDashboard() {
 
     const video = parseVideoLink(formVideoLink);
     if (!video) {
-      showNotification('Masukkan tautan video YouTube atau tautan postingan X yang valid.', 'warning');
+      showNotification('Masukkan tautan video YouTube, postingan X, atau file video R2 yang valid.', 'warning');
       return;
     }
 
@@ -575,7 +575,7 @@ export default function AdminDashboard() {
                 {/* Video Link */}
                 <div>
                   <label htmlFor="song-video-link" className="block text-xs font-black uppercase text-secondary tracking-wider mb-1.5">
-                    Tautan Video (YouTube atau X)
+                    Tautan Video (YouTube, X, atau R2)
                   </label>
                   <input
                     id="song-video-link"
@@ -588,7 +588,7 @@ export default function AdminDashboard() {
                     className="w-full bg-background border-2 border-secondary px-3.5 py-2 text-sm text-secondary font-bold focus:outline-none focus:bg-background focus:shadow-[2px_2px_0px_0px_var(--color-primary)] transition-all"
                   />
                   <p id="song-video-help" className="mt-1 text-[10px] font-semibold text-secondary/70">
-                    Tempel tautan YouTube atau postingan X publik yang berisi video.
+                    Tempel tautan YouTube, postingan X publik yang berisi video, atau tautan langsung file video (.mp4/.webm/.mov) dari bucket R2 publik.
                   </p>
                 </div>
 
