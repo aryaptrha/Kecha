@@ -2,16 +2,17 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { dbService, Song, getYouTubeId, getYouTubeStartSeconds } from '@/utils/db';
+import { dbService, Song } from '@/utils/db';
+import { parseVideoLink } from '@/utils/video';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import XVideoPlayer from '@/components/XVideoPlayer';
 import { ArrowLeft, Play, Info, Video, Calendar, Tag, AlertCircle } from 'lucide-react';
 
 export default function SongDetail() {
   const params = useParams();
-  const router = useRouter();
   const id = params?.id as string;
 
   const [song, setSong] = useState<Song | null>(null);
@@ -74,11 +75,8 @@ export default function SongDetail() {
     );
   }
 
-  const youtubeId = getYouTubeId(song.youtube_link);
-  const startSeconds = getYouTubeStartSeconds(song.youtube_link);
-  const embedUrl = youtubeId
-    ? `https://www.youtube.com/embed/${youtubeId}?rel=0${startSeconds ? `&start=${startSeconds}` : ''}`
-    : '';
+  const video = parseVideoLink(song.youtube_link);
+  const videoTitle = `Video Preview Kecha - ${song.title}`;
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-text">
@@ -168,7 +166,7 @@ export default function SongDetail() {
             </motion.div>
           </div>
 
-          {/* YouTube Video Preview Panel (Right) */}
+          {/* Video Preview Panel (Right) */}
           <div className="lg:col-span-7">
             <motion.div
               initial={{ opacity: 0, scale: 0.98 }}
@@ -186,16 +184,20 @@ export default function SongDetail() {
                 </span>
               </div>
 
-              {youtubeId ? (
+              {video?.provider === 'youtube' ? (
                 <div className="border-4 border-secondary bg-secondary aspect-video relative overflow-hidden shadow-[4px_4px_0px_0px_var(--color-secondary)]">
                   <iframe
                     className="w-full h-full"
-                    src={embedUrl}
-                    title={`Video Preview Kecha - ${song.title}`}
+                    src={`https://www.youtube.com/embed/${video.id}?rel=0${video.start ? `&start=${video.start}` : ''}`}
+                    title={videoTitle}
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
                 </div>
+              ) : video?.provider === 'x' ? (
+                <XVideoPlayer key={`${video.id}:${video.index}`} id={video.id} index={video.index} url={video.url} title={videoTitle} />
               ) : (
                 <div className="border-4 border-dashed border-secondary/40 aspect-video flex flex-col items-center justify-center p-6 text-center bg-background/50">
                   <Video className="w-12 h-12 text-secondary/40 mb-2" />
@@ -203,7 +205,7 @@ export default function SongDetail() {
                     Tautan Video Tidak Valid
                   </p>
                   <p className="text-[10px] text-secondary/40 mt-1 max-w-xs">
-                    Admin belum menyematkan format URL YouTube yang benar untuk lagu ini ({song.youtube_link}).
+                    Lagu ini belum memiliki tautan video YouTube atau X yang valid.
                   </p>
                 </div>
               )}

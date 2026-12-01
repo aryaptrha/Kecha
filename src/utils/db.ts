@@ -78,25 +78,6 @@ const DEFAULT_SONGS: Song[] = [
   }
 ];
 
-// Utility to helper parse YouTube ID
-export function getYouTubeId(url: string): string {
-  if (!url) return '';
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-  const match = url.match(regExp);
-  return (match && match[2].length === 11) ? match[2] : '';
-}
-
-// Utility to parse YouTube video start time in seconds (t=XXX or start=XXX)
-export function getYouTubeStartSeconds(url: string): number | null {
-  if (!url) return null;
-  const regExp = /[?&](t|start)=(\d+)/;
-  const match = url.match(regExp);
-  if (match && match[2]) {
-    return parseInt(match[2], 10);
-  }
-  return null;
-}
-
 // Local Storage Keys
 const LOCAL_STORAGE_SONGS_KEY = 'kecha_songs_store';
 

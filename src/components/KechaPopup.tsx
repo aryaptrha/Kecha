@@ -101,6 +101,7 @@ export default function KechaPopup() {
                 className="w-full h-full"
                 src="https://www.youtube.com/embed/HaBxuN0ty5o"
                 title="Kecha JKT48 Guide Video"
+                referrerPolicy="strict-origin-when-cross-origin"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />

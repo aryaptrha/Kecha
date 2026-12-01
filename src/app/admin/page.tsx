@@ -5,12 +5,30 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { dbService, Song } from '@/utils/db';
 import { authService } from '@/utils/auth';
+import { parseVideoLink } from '@/utils/video';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { 
   Plus, Edit2, Trash2, Flame, Layers, Search, 
   X, Check, AlertTriangle, AlertCircle, Sparkles, ExternalLink 
 } from 'lucide-react';
+
+function VideoSourceLink({ url }: { url: string }) {
+  const video = parseVideoLink(url);
+  if (!video) return <span className="text-[10px] text-secondary/60">Tautan video tidak valid</span>;
+
+  return (
+    <a
+      href={video.url}
+      target="_blank"
+      rel="noreferrer"
+      className="text-[10px] text-primary/80 hover:underline flex items-center gap-1 w-max font-semibold"
+    >
+      <span>{video.provider === 'x' ? 'Tonton di X' : 'Tonton YouTube'}</span>
+      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+    </a>
+  );
+}
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -32,7 +50,7 @@ export default function AdminDashboard() {
   const [formTitle, setFormTitle] = useState('');
   const [formType, setFormType] = useState<'Group Song' | 'Unit Song'>('Group Song');
   const [formSetlist, setFormSetlist] = useState('');
-  const [formYoutubeLink, setFormYoutubeLink] = useState('');
+  const [formVideoLink, setFormVideoLink] = useState('');
   const [formIsViral, setFormIsViral] = useState(false);
   
   // Notification system
@@ -102,7 +120,7 @@ export default function AdminDashboard() {
     setFormTitle('');
     setFormType('Group Song');
     setFormSetlist('');
-    setFormYoutubeLink('');
+    setFormVideoLink('');
     setFormIsViral(false);
     setIsModalOpen(true);
   };
@@ -114,7 +132,7 @@ export default function AdminDashboard() {
     setFormTitle(song.title);
     setFormType(song.song_type);
     setFormSetlist(song.setlist);
-    setFormYoutubeLink(song.youtube_link);
+    setFormVideoLink(song.youtube_link);
     setFormIsViral(song.is_viral);
     setIsModalOpen(true);
   };
@@ -123,8 +141,14 @@ export default function AdminDashboard() {
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formTitle.trim() || !formSetlist.trim() || !formYoutubeLink.trim()) {
+    if (!formTitle.trim() || !formSetlist.trim() || !formVideoLink.trim()) {
       showNotification('Silakan isi seluruh kolom formulir!', 'warning');
+      return;
+    }
+
+    const video = parseVideoLink(formVideoLink);
+    if (!video) {
+      showNotification('Masukkan tautan video YouTube atau tautan postingan X yang valid.', 'warning');
       return;
     }
 
@@ -149,7 +173,7 @@ export default function AdminDashboard() {
           title: formTitle,
           song_type: formType,
           setlist: formSetlist,
-          youtube_link: formYoutubeLink,
+          youtube_link: video.url,
           is_viral: formIsViral
         });
 
@@ -166,7 +190,7 @@ export default function AdminDashboard() {
           title: formTitle,
           song_type: formType,
           setlist: formSetlist,
-          youtube_link: formYoutubeLink,
+          youtube_link: video.url,
           is_viral: formIsViral
         });
 
@@ -394,15 +418,7 @@ export default function AdminDashboard() {
                         <span className="font-extrabold uppercase text-secondary group-hover:text-primary text-sm sm:text-base leading-tight">
                           {song.title}
                         </span>
-                        <a 
-                          href={song.youtube_link} 
-                          target="_blank" 
-                          rel="noreferrer"
-                          className="text-[10px] text-primary/80 hover:underline flex items-center gap-1 w-max font-semibold"
-                        >
-                          <span>Tonton YouTube</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
+                        <VideoSourceLink url={song.youtube_link} />
                       </div>
                     </td>
 
@@ -556,19 +572,24 @@ export default function AdminDashboard() {
                   />
                 </div>
 
-                {/* YouTube Link */}
+                {/* Video Link */}
                 <div>
-                  <label className="block text-xs font-black uppercase text-secondary tracking-wider mb-1.5">
-                    Tautan Video YouTube Preview
+                  <label htmlFor="song-video-link" className="block text-xs font-black uppercase text-secondary tracking-wider mb-1.5">
+                    Tautan Video (YouTube atau X)
                   </label>
                   <input
+                    id="song-video-link"
                     type="url"
                     required
-                    placeholder="Contoh: https://www.youtube.com/watch?v=F3G8D2u4dZg"
-                    value={formYoutubeLink}
-                    onChange={(e) => setFormYoutubeLink(e.target.value)}
+                    placeholder="https://x.com/nama/status/123…"
+                    value={formVideoLink}
+                    onChange={(e) => setFormVideoLink(e.target.value)}
+                    aria-describedby="song-video-help"
                     className="w-full bg-background border-2 border-secondary px-3.5 py-2 text-sm text-secondary font-bold focus:outline-none focus:bg-background focus:shadow-[2px_2px_0px_0px_var(--color-primary)] transition-all"
                   />
+                  <p id="song-video-help" className="mt-1 text-[10px] font-semibold text-secondary/70">
+                    Tempel tautan YouTube atau postingan X publik yang berisi video.
+                  </p>
                 </div>
 
                 {/* Viral Toggle Checkbox */}
